@@ -121,16 +121,21 @@ def test_discover_migrations_rejects_invalid_filename(tmp_path: Path) -> None:
         discover_migrations(tmp_path)
 
 
-def test_prepare_current_database_snapshot() -> None:
+def test_prepare_current_database_snapshot(snapshot_expected) -> None:
     prepared = prepare_database_snapshot(
         load_energy_data(),
         load_source_metadata(),
     )
 
     assert prepared.source.table_id == "14091"
-    assert prepared.snapshot.record_count == 1216
-    assert prepared.snapshot.period_start.isoformat() == "1993-01-01"
-    assert prepared.snapshot.period_end.isoformat() == "2026-07-01"
+    assert prepared.snapshot.record_count == snapshot_expected.record_count
+    assert (
+        prepared.snapshot.period_start.isoformat()
+        == snapshot_expected.period_start + "-01"
+    )
+    assert (
+        prepared.snapshot.period_end.isoformat() == snapshot_expected.period_end + "-01"
+    )
     assert len(prepared.snapshot.processed_sha256) == 64
     assert {item.source_code for item in prepared.series} == {
         "1.1",
@@ -138,7 +143,7 @@ def test_prepare_current_database_snapshot() -> None:
         "1.3",
         "1.4",
     }
-    assert len(prepared.observations) == 1216
+    assert len(prepared.observations) == snapshot_expected.record_count
 
 
 def test_processed_checksum_changes_with_normalized_content() -> None:

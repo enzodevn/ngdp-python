@@ -1,5 +1,6 @@
 """Tests for canonical data loading and validation."""
 
+from decimal import Decimal
 from pathlib import Path
 
 import pandas as pd
@@ -12,12 +13,12 @@ from src.data_loading import (
 )
 
 
-def test_load_current_dataset() -> None:
+def test_load_current_dataset(snapshot_expected) -> None:
     df = load_energy_data()
 
-    assert len(df) == 1216
-    assert df["date"].min() == pd.Timestamp("1993-01-01")
-    assert df["date"].max() == pd.Timestamp("2026-07-01")
+    assert len(df) == snapshot_expected.record_count
+    assert df["date"].min() == pd.Timestamp(snapshot_expected.period_start)
+    assert df["date"].max() == pd.Timestamp(snapshot_expected.period_end)
     assert set(df["energy_source"]) == {
         "Hydro power generation",
         "Wind power generation",
@@ -25,15 +26,21 @@ def test_load_current_dataset() -> None:
         "Thermal power generation",
     }
     assert not df.duplicated(subset=["energy_source", "date"]).any()
+    actual = {
+        (row.energy_source, row.date.strftime("%Y-%m")): Decimal(str(row.production_mwh))
+        for row in df.itertuples(index=False)
+    }
+    assert actual == snapshot_expected.records
 
 
 def test_default_path_does_not_depend_on_current_directory(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    snapshot_expected,
 ) -> None:
     monkeypatch.chdir(tmp_path)
 
-    assert len(load_energy_data()) == 1216
+    assert len(load_energy_data()) == snapshot_expected.record_count
 
 
 def test_load_energy_data_rejects_missing_columns(tmp_path: Path) -> None:

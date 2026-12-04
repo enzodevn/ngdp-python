@@ -7,14 +7,19 @@ import pytest
 from src.provenance import SourceMetadataError, validate_raw_snapshot
 
 
-def test_current_raw_snapshot_matches_recorded_fingerprint() -> None:
+def test_current_raw_snapshot_matches_recorded_fingerprint(snapshot_expected) -> None:
     metadata = validate_raw_snapshot()
 
     assert metadata["provider"] == "Statistics Norway"
     assert metadata["table_id"] == "14091"
     assert metadata["snapshot"]["retrieved_on"].endswith("Z")
-    assert metadata["snapshot"]["period_end"] == "2026M07"
-    assert metadata["snapshot"]["record_count"] == 1216
+    assert metadata["snapshot"]["period_start"] == snapshot_expected.period_start.replace(
+        "-", "M"
+    )
+    assert metadata["snapshot"]["period_end"] == snapshot_expected.period_end.replace(
+        "-", "M"
+    )
+    assert metadata["snapshot"]["record_count"] == snapshot_expected.record_count
 
 
 def test_validate_raw_snapshot_rejects_changed_file(tmp_path: Path) -> None:

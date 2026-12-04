@@ -1,8 +1,6 @@
 """PostgreSQL integration test executed by the database CI job."""
 
 import os
-from decimal import Decimal
-
 import pytest
 
 from src.data_access import load_analytical_data
@@ -20,7 +18,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def test_current_snapshot_is_loaded_idempotently() -> None:
+def test_current_snapshot_is_loaded_idempotently(snapshot_expected) -> None:
     settings = DatabaseSettings.from_url(TEST_DATABASE_URL or "")
 
     with connect_database(settings) as connection:
@@ -57,18 +55,18 @@ def test_current_snapshot_is_loaded_idempotently() -> None:
             snapshot_count = cursor.fetchone()[0]
 
     assert first_result.snapshot_id == second_result.snapshot_id
-    assert first_result.observation_count == 1216
-    assert second_result.observation_count == 1216
+    assert first_result.observation_count == snapshot_expected.record_count
+    assert second_result.observation_count == snapshot_expected.record_count
     assert second_result.snapshot_created is False
     assert snapshot_count == 1
-    assert row_count == 1216
-    assert source_count == 4
-    assert total_mwh == Decimal("4519175624.000")
-    assert period_start.isoformat() == "1993-01-01"
-    assert period_end.isoformat() == "2026-07-01"
+    assert row_count == snapshot_expected.record_count
+    assert source_count == len(snapshot_expected.sources)
+    assert total_mwh == snapshot_expected.total_mwh
+    assert period_start.isoformat() == snapshot_expected.period_start + "-01"
+    assert period_end.isoformat() == snapshot_expected.period_end + "-01"
 
 
-def test_postgresql_passes_the_analytical_adoption_gate() -> None:
+def test_postgresql_passes_the_analytical_adoption_gate(snapshot_expected) -> None:
     settings = DatabaseSettings.from_url(TEST_DATABASE_URL or "")
 
     with connect_database(settings) as connection:
@@ -84,9 +82,9 @@ def test_postgresql_passes_the_analytical_adoption_gate() -> None:
         settings=settings,
     )
 
-    assert len(database_data) == 1216
+    assert len(database_data) == snapshot_expected.record_count
     assert result.backend == "postgresql"
     assert result.parity is not None
-    assert result.parity.record_count == 1216
-    assert result.parity.source_count == 4
-    assert result.parity.production_mwh_total == Decimal("4519175624")
+    assert result.parity.record_count == snapshot_expected.record_count
+    assert result.parity.source_count == len(snapshot_expected.sources)
+    assert result.parity.production_mwh_total == snapshot_expected.total_mwh
