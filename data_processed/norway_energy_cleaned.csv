@@ -1215,3 +1215,15 @@ energy_source,date,production_mwh
 1.2 Wind power generation,2026M07,862490
 1.3 Solar power generation,2026M07,80590
 1.4 Thermal power generation,2026M07,214922
+1.1 Hydro power generation,2026M08,9234694
+1.2 Wind power generation,2026M08,824048
+1.3 Solar power generation,2026M08,55806
+1.4 Thermal power generation,2026M08,214591
+1.1 Hydro power generation,2026M09,9220862
+1.2 Wind power generation,2026M09,1141172
+1.3 Solar power generation,2026M09,28791
+1.4 Thermal power generation,2026M09,187112
+1.1 Hydro power generation,2026M10,10737896
+1.2 Wind power generation,2026M10,1795608
+1.3 Solar power generation,2026M10,11404
+1.4 Thermal power generation,2026M10,200832
