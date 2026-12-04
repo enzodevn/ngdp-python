@@ -1,7 +1,5 @@
 """Tests for controlled analytical backend adoption."""
 
-from decimal import Decimal
-
 import pandas as pd
 import pytest
 
@@ -33,7 +31,7 @@ def test_unsupported_backend_is_rejected() -> None:
         resolve_data_backend("sqlite")
 
 
-def test_matching_candidate_passes_the_parity_gate() -> None:
+def test_matching_candidate_passes_the_parity_gate(snapshot_expected) -> None:
     canonical = load_energy_data()
 
     report = verify_data_parity(
@@ -42,11 +40,11 @@ def test_matching_candidate_passes_the_parity_gate() -> None:
         load_source_metadata(),
     )
 
-    assert report.record_count == 1216
-    assert report.source_count == 4
-    assert report.period_start.isoformat() == "1993-01-01"
-    assert report.period_end.isoformat() == "2026-07-01"
-    assert report.production_mwh_total == Decimal("4519175624")
+    assert report.record_count == snapshot_expected.record_count
+    assert report.source_count == len(snapshot_expected.sources)
+    assert report.period_start.isoformat() == snapshot_expected.period_start + "-01"
+    assert report.period_end.isoformat() == snapshot_expected.period_end + "-01"
+    assert report.production_mwh_total == snapshot_expected.total_mwh
     assert len(report.processed_sha256) == 64
 
 

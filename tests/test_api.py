@@ -127,8 +127,10 @@ def test_energy_summary_rejects_invalid_bearer_token(
 
 def test_authenticated_energy_summary_uses_the_validated_csv_snapshot(
     monkeypatch: MonkeyPatch,
+    snapshot_expected,
 ) -> None:
     monkeypatch.setenv(API_TOKEN_ENV_VAR, TEST_API_TOKEN)
+    monkeypatch.setenv(DATA_BACKEND_ENV_VAR, "csv")
 
     response = client.get(
         "/api/v1/energy/summary",
@@ -138,13 +140,13 @@ def test_authenticated_energy_summary_uses_the_validated_csv_snapshot(
     assert response.status_code == 200
     assert response.json() == {
         "backend": "csv",
-        "record_count": 1216,
-        "source_count": 4,
-        "month_count": 403,
-        "period_start": "1993-01",
-        "period_end": "2026-07",
-        "total_mwh": 4519175624.0,
-        "latest_month_mwh": 10388060.0,
+        "record_count": snapshot_expected.record_count,
+        "source_count": len(snapshot_expected.sources),
+        "month_count": len(snapshot_expected.months),
+        "period_start": snapshot_expected.period_start,
+        "period_end": snapshot_expected.period_end,
+        "total_mwh": float(snapshot_expected.total_mwh),
+        "latest_month_mwh": float(snapshot_expected.latest_month_mwh),
     }
 
 

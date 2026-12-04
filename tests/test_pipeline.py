@@ -10,7 +10,9 @@ import pytest
 from src.main import run_pipeline
 
 
-def test_pipeline_generates_report_without_charts(tmp_path: Path) -> None:
+def test_pipeline_generates_report_without_charts(
+    tmp_path: Path, snapshot_expected
+) -> None:
     report_path = tmp_path / "ngdp_report.txt"
 
     saved_path = run_pipeline(
@@ -21,8 +23,8 @@ def test_pipeline_generates_report_without_charts(tmp_path: Path) -> None:
     report = report_path.read_text(encoding="utf-8")
     assert saved_path == report_path
     assert "===== NGDP REPORT =====" in report
-    assert "Produção acumulada: 4519175624.00 MWh" in report
-    assert "Meses analisados: 403" in report
+    assert f"Produção acumulada: {snapshot_expected.total_mwh:.2f} MWh" in report
+    assert f"Meses analisados: {len(snapshot_expected.months)}" in report
 
 
 def test_pipeline_rebuilds_processed_data_from_verified_snapshot(
