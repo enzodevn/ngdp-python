@@ -27,7 +27,9 @@ def test_load_current_dataset(snapshot_expected) -> None:
     }
     assert not df.duplicated(subset=["energy_source", "date"]).any()
     actual = {
-        (row.energy_source, row.date.strftime("%Y-%m")): Decimal(str(row.production_mwh))
+        (row.energy_source, row.date.strftime("%Y-%m")): Decimal(
+            str(row.production_mwh)
+        )
         for row in df.itertuples(index=False)
     }
     assert actual == snapshot_expected.records

@@ -1,6 +1,7 @@
 """PostgreSQL integration test executed by the database CI job."""
 
 import os
+
 import pytest
 
 from src.data_access import load_analytical_data
