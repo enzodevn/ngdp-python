@@ -13,9 +13,9 @@ def test_current_raw_snapshot_matches_recorded_fingerprint(snapshot_expected) ->
     assert metadata["provider"] == "Statistics Norway"
     assert metadata["table_id"] == "14091"
     assert metadata["snapshot"]["retrieved_on"].endswith("Z")
-    assert metadata["snapshot"]["period_start"] == snapshot_expected.period_start.replace(
-        "-", "M"
-    )
+    assert metadata["snapshot"][
+        "period_start"
+    ] == snapshot_expected.period_start.replace("-", "M")
     assert metadata["snapshot"]["period_end"] == snapshot_expected.period_end.replace(
         "-", "M"
     )
